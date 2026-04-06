@@ -1,0 +1,47 @@
+package ru.glashiii.springauthms.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import ru.glashiii.springauthms.entities.UserInfo;
+import ru.glashiii.springauthms.repository.UserInfoRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserInfoService implements UserDetailsService {
+
+    private final UserInfoRepository userInfoRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+    public UserInfoService(final UserInfoRepository userInfoRepository, final PasswordEncoder passwordEncoder) {
+        this.userInfoRepository = userInfoRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        Optional<UserInfo> userInfo = userInfoRepository.findByEmail(username);
+
+        if (userInfo.isEmpty()) {
+            throw new UsernameNotFoundException("User not found with email: " + username);
+        }
+
+        UserInfo user = userInfo.get();
+        return new User(user.getEmail(), user.getPassword(),   List.of(new SimpleGrantedAuthority(user.getRoles())));
+    }
+
+    public String addUser(UserInfo userinfo) {
+        userinfo.setPassword(passwordEncoder.encode(userinfo.getPassword()));
+        userInfoRepository.save(userinfo);
+        return "User added successfully";
+    }
+}

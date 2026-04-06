@@ -3,7 +3,7 @@ services:
 #    environment:
 #      EXAMPLE: example
   db:
-    image: postgres:latest
+    image: postgres:17
     restart:
       always
     ports:
