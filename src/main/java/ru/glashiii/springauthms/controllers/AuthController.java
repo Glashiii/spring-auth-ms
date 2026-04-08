@@ -6,6 +6,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
+import ru.glashiii.springauthms.dto.RegisterRequest;
 import ru.glashiii.springauthms.entities.AuthRequest;
 import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.services.JwtService;
@@ -26,8 +27,8 @@ public class AuthController {
     }
 
     @PostMapping("/addNewUser")
-    public String addNewUser(@RequestBody UserInfo userInfo) {
-        return userInfoService.addUser(userInfo);
+    public String addNewUser(@RequestBody RegisterRequest request) {
+        return userInfoService.addUser(request);
     }
 
     @GetMapping("/user/userProfile")

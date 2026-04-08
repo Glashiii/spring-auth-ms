@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import ru.glashiii.springauthms.dto.RegisterRequest;
 import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.repository.UserInfoRepository;
 
@@ -36,12 +37,19 @@ public class UserInfoService implements UserDetailsService {
         }
 
         UserInfo user = userInfo.get();
-        return new User(user.getEmail(), user.getPassword(),   List.of(new SimpleGrantedAuthority(user.getRoles())));
+        return new User(user.getEmail(), user.getPassword(), List.of(new SimpleGrantedAuthority(user.getRoles())));
     }
 
-    public String addUser(UserInfo userinfo) {
-        userinfo.setPassword(passwordEncoder.encode(userinfo.getPassword()));
-        userInfoRepository.save(userinfo);
+    public String addUser(RegisterRequest registerRequest) {
+        UserInfo userInfo = UserInfo.builder()
+                .email(registerRequest.getEmail())
+                .name(registerRequest.getUsername())
+                .password(passwordEncoder.encode(registerRequest.getPassword()))
+                // TODO to define it in config
+                .roles("ROLE_USER")
+                .build();
+
+        userInfoRepository.save(userInfo);
         return "User added successfully";
     }
 }
