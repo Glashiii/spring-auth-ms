@@ -1,5 +1,6 @@
 package ru.glashiii.springauthms.controllers;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,7 +28,7 @@ public class AuthController {
     }
 
     @PostMapping("/addNewUser")
-    public String addNewUser(@RequestBody RegisterRequest request) {
+    public String addNewUser(@Valid @RequestBody RegisterRequest request) {
         return userInfoService.addUser(request);
     }
 
