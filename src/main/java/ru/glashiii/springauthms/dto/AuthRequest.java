@@ -1,4 +1,4 @@
-package ru.glashiii.springauthms.entities;
+package ru.glashiii.springauthms.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthRequest {
-    private String username;
+    private String email;
     private String password;
 }

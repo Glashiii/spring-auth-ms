@@ -8,8 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import ru.glashiii.springauthms.dto.RegisterRequest;
-import ru.glashiii.springauthms.entities.AuthRequest;
-import ru.glashiii.springauthms.entities.UserInfo;
+import ru.glashiii.springauthms.dto.AuthRequest;
 import ru.glashiii.springauthms.services.JwtService;
 import ru.glashiii.springauthms.services.UserInfoService;
 
@@ -46,15 +45,15 @@ public class AuthController {
     public String authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        authRequest.getUsername(),
+                        authRequest.getEmail(),
                         authRequest.getPassword()
                 )
         );
 
         if (authentication.isAuthenticated()) {
-            return jwtService.generateToken(authRequest.getUsername());
+            return jwtService.generateToken(authRequest.getEmail());
         } else {
-            throw new UsernameNotFoundException("Username not found");
+            throw new UsernameNotFoundException("User with this email is not found");
         }
     }
 

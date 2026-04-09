@@ -27,13 +27,13 @@ public class UserInfoService implements UserDetailsService {
         this.passwordEncoder = passwordEncoder;
     }
 
-
+    // This method uses email to find a user
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<UserInfo> userInfo = userInfoRepository.findByEmail(username);
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Optional<UserInfo> userInfo = userInfoRepository.findByEmail(email);
 
         if (userInfo.isEmpty()) {
-            throw new UsernameNotFoundException("User not found with email: " + username);
+            throw new UsernameNotFoundException("User not found with email: " + email);
         }
 
         UserInfo user = userInfo.get();
