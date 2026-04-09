@@ -28,7 +28,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/welcome",
                                 "/auth/addNewUser",
-                                "/auth/generateToken"
+                                "/auth/generateToken",
+                                "auth/refresh"
                         ).permitAll()
                         .requestMatchers(
                                 "/auth/user/**"

@@ -7,9 +7,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
+import ru.glashiii.springauthms.dto.AuthResponse;
+import ru.glashiii.springauthms.dto.RefreshTokenRequest;
 import ru.glashiii.springauthms.dto.RegisterRequest;
 import ru.glashiii.springauthms.dto.AuthRequest;
+import ru.glashiii.springauthms.entities.RefreshToken;
+import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.services.JwtService;
+import ru.glashiii.springauthms.services.RefreshTokenService;
 import ru.glashiii.springauthms.services.UserInfoService;
 
 @RestController
@@ -20,6 +25,7 @@ public class AuthController {
     private final UserInfoService userInfoService;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final RefreshTokenService refreshTokenService;
 
     @GetMapping("/welcome")
     public String welcome() {
@@ -42,7 +48,7 @@ public class AuthController {
     }
 
     @PostMapping("/generateToken")
-    public String authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
+    public AuthResponse authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         authRequest.getEmail(),
@@ -50,11 +56,25 @@ public class AuthController {
                 )
         );
 
-        if (authentication.isAuthenticated()) {
-            return jwtService.generateToken(authRequest.getEmail());
-        } else {
-            throw new UsernameNotFoundException("User with this email is not found");
+        if (!authentication.isAuthenticated()) {
+            throw  new UsernameNotFoundException("User with this email is not found");
         }
+
+        UserInfo user = userInfoService.findByEmail(authRequest.getEmail());
+        String accessToken = jwtService.generateToken(user.getEmail());
+        String refreshToken = refreshTokenService.createRefreshToken(user).getToken();
+
+        return new AuthResponse(accessToken, refreshToken);
+    }
+
+    @PostMapping("/refresh")
+    public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
+        RefreshToken refreshToken = refreshTokenService.verifyRefreshToken(refreshTokenRequest.getRefreshToken());
+
+        String email = refreshToken.getUser().getEmail();
+        String accessToken = jwtService.generateToken(email);
+
+        return new AuthResponse(accessToken, refreshToken.getToken());
     }
 
 }

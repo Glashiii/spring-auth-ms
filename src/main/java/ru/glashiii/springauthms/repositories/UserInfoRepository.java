@@ -1,4 +1,4 @@
-package ru.glashiii.springauthms.repository;
+package ru.glashiii.springauthms.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import ru.glashiii.springauthms.entities.UserInfo;

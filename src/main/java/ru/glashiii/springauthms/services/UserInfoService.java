@@ -10,7 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.glashiii.springauthms.dto.RegisterRequest;
 import ru.glashiii.springauthms.entities.UserInfo;
-import ru.glashiii.springauthms.repository.UserInfoRepository;
+import ru.glashiii.springauthms.repositories.UserInfoRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +38,11 @@ public class UserInfoService implements UserDetailsService {
 
         UserInfo user = userInfo.get();
         return new User(user.getEmail(), user.getPassword(), List.of(new SimpleGrantedAuthority(user.getRoles())));
+    }
+
+    public UserInfo findByEmail(String email) {
+        return userInfoRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
     }
 
     public String addUser(RegisterRequest registerRequest) {
