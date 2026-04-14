@@ -69,12 +69,14 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
-        RefreshToken refreshToken = refreshTokenService.verifyRefreshToken(refreshTokenRequest.getRefreshToken());
+        RefreshToken oldRefreshToken = refreshTokenService.verifyRefreshToken(refreshTokenRequest.getRefreshToken());
 
-        String email = refreshToken.getUser().getEmail();
-        String accessToken = jwtService.generateToken(email);
+        UserInfo user = oldRefreshToken.getUser();
 
-        return new AuthResponse(accessToken, refreshToken.getTokenHash());
+        String accessToken = jwtService.generateToken(jwtService.generateToken(user.getEmail()));
+        String newRefreshToken = refreshTokenService.createRefreshToken(user);
+
+        return new AuthResponse(accessToken, newRefreshToken);
     }
 
 }

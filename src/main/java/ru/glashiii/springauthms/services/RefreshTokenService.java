@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import ru.glashiii.springauthms.entities.RefreshToken;
 import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.repositories.RefreshTokenRepository;
+import ru.glashiii.springauthms.repositories.UserInfoRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -18,6 +19,7 @@ import java.util.Base64;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final UserInfoRepository userInfoRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public String createRefreshToken(UserInfo user) {
@@ -53,6 +55,15 @@ public class RefreshTokenService {
         }
 
         return refreshToken;
+    }
+
+    public String rotateRefreshToken(RefreshToken oldRefreshToken) {
+        oldRefreshToken.setRevoked(true);
+        oldRefreshToken.setRevokedAt(Instant.now());
+
+        refreshTokenRepository.save(oldRefreshToken);
+
+        return createRefreshToken(oldRefreshToken.getUser());
     }
 
     private String generateSecureToken() {
