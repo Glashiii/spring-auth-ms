@@ -1,12 +1,12 @@
 package ru.glashiii.springauthms.entities;
 
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
-
-import static aQute.bnd.annotation.headers.Resolution.optional;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -17,15 +17,24 @@ import static aQute.bnd.annotation.headers.Resolution.optional;
 public class RefreshToken {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false, unique = true)
-    private String token;
+    private String tokenHash;
 
     @ManyToOne(optional = false)
     private UserInfo user;
 
     @Column(nullable = false)
     private Instant expiresAt;
+
+    @Column(nullable = false)
+    private boolean revoked;
+
+    private Instant createdAt;
+
+    @Nullable
+    private Instant revokedAt;
+    
 }

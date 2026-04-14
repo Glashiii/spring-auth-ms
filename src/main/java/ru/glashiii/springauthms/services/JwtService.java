@@ -42,8 +42,6 @@ public class JwtService {
     }
 
     private SecretKey getSignKey() {
-//        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
-//        return Keys.hmacShaKeyFor(keyBytes);
         return Keys.hmacShaKeyFor(
                 jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8)
         );

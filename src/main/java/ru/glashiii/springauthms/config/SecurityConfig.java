@@ -27,9 +27,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/auth/welcome",
-                                "/auth/addNewUser",
-                                "/auth/generateToken",
-                                "auth/refresh"
+                                "/auth/register",
+                                "/auth/login",
+                                "/auth/refresh"
                         ).permitAll()
                         .requestMatchers(
                                 "/auth/user/**"

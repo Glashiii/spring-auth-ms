@@ -32,7 +32,7 @@ public class AuthController {
         return "Welcome page";
     }
 
-    @PostMapping("/addNewUser")
+    @PostMapping("/register")
     public String addNewUser(@Valid @RequestBody RegisterRequest request) {
         return userInfoService.addUser(request);
     }
@@ -47,7 +47,7 @@ public class AuthController {
         return "Admin Profile";
     }
 
-    @PostMapping("/generateToken")
+    @PostMapping("/login")
     public AuthResponse authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -62,7 +62,7 @@ public class AuthController {
 
         UserInfo user = userInfoService.findByEmail(authRequest.getEmail());
         String accessToken = jwtService.generateToken(user.getEmail());
-        String refreshToken = refreshTokenService.createRefreshToken(user).getToken();
+        String refreshToken = refreshTokenService.createRefreshToken(user);
 
         return new AuthResponse(accessToken, refreshToken);
     }
@@ -74,7 +74,7 @@ public class AuthController {
         String email = refreshToken.getUser().getEmail();
         String accessToken = jwtService.generateToken(email);
 
-        return new AuthResponse(accessToken, refreshToken.getToken());
+        return new AuthResponse(accessToken, refreshToken.getTokenHash());
     }
 
 }
