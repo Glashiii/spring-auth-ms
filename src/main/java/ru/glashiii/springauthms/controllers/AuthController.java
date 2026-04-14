@@ -2,17 +2,11 @@ package ru.glashiii.springauthms.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import ru.glashiii.springauthms.dto.AuthResponse;
 import ru.glashiii.springauthms.dto.RefreshTokenRequest;
 import ru.glashiii.springauthms.dto.RegisterRequest;
 import ru.glashiii.springauthms.dto.AuthRequest;
-import ru.glashiii.springauthms.entities.RefreshToken;
-import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.services.AuthService;
 import ru.glashiii.springauthms.services.UserInfoService;
 
@@ -46,9 +40,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponse authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
+    public AuthResponse authenticateAndGetToken(@Valid @RequestBody AuthRequest authRequest) {
         return authService.login(authRequest);
-    };
+    }
 
     @PostMapping("/refresh")
     public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {

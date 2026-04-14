@@ -32,6 +32,7 @@ public class RefreshToken {
     @Column(nullable = false)
     private boolean revoked;
 
+    @Column(nullable = false)
     private Instant createdAt;
 
     @Nullable

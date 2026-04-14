@@ -1,11 +1,14 @@
 package ru.glashiii.springauthms.services;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import ru.glashiii.springauthms.dto.RotatedRefreshToken;
 import ru.glashiii.springauthms.entities.RefreshToken;
 import ru.glashiii.springauthms.entities.UserInfo;
 import ru.glashiii.springauthms.repositories.RefreshTokenRepository;
-import ru.glashiii.springauthms.repositories.UserInfoRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -38,31 +41,30 @@ public class RefreshTokenService {
         return rawToken;
     }
 
-    public RefreshToken verifyRefreshToken(String rawToken) {
+    @Transactional
+    public RotatedRefreshToken rotateRefreshToken(String rawToken) {
         String tokenHash = hashToken(rawToken);
 
-        RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(() -> new RuntimeException("Refresh token not found"));
+        RefreshToken oldRefreshToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid refresh token"
+                ));
 
-        if (refreshToken.getExpiresAt().isBefore(Instant.now())) {
-            refreshTokenRepository.delete(refreshToken);
-            throw new RuntimeException("Refresh token expired");
+        if (oldRefreshToken.getExpiresAt().isBefore(Instant.now()) || oldRefreshToken.isRevoked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid refresh token"
+            );
         }
 
-        if (refreshToken.isRevoked()) {
-            throw new RuntimeException("Refresh token revoked");
-        }
-
-        return refreshToken;
-    }
-
-    public String rotateRefreshToken(RefreshToken oldRefreshToken) {
         oldRefreshToken.setRevoked(true);
         oldRefreshToken.setRevokedAt(Instant.now());
-
         refreshTokenRepository.save(oldRefreshToken);
 
-        return createRefreshToken(oldRefreshToken.getUser());
+        String newRawRefreshToken = createRefreshToken(oldRefreshToken.getUser());
+
+        return new RotatedRefreshToken(oldRefreshToken.getUser().getEmail(), newRawRefreshToken);
     }
 
     private String generateSecureToken() {

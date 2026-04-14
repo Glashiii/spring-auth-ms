@@ -1,5 +1,6 @@
 package ru.glashiii.springauthms.services;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Service;
 import ru.glashiii.springauthms.dto.AuthRequest;
 import ru.glashiii.springauthms.dto.AuthResponse;
 import ru.glashiii.springauthms.dto.RefreshTokenRequest;
-import ru.glashiii.springauthms.entities.RefreshToken;
+import ru.glashiii.springauthms.dto.RotatedRefreshToken;
 import ru.glashiii.springauthms.entities.UserInfo;
 
 @Service
@@ -21,7 +22,6 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final AuthenticationManager authenticationManager;
 
-
     public AuthResponse login(AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -31,24 +31,22 @@ public class AuthService {
         );
 
         if (!authentication.isAuthenticated()) {
-            throw new BadCredentialsException("User with email " + authRequest.getEmail() + " not found");
+            throw new BadCredentialsException("Bad credentials");
         }
 
         UserInfo user = userInfoService.findByEmail(authRequest.getEmail());
-        String accessToken = jwtService.generateToken(user.getEmail());
+        String accessToken = jwtService.generateToken(authRequest.getEmail());
         String refreshToken = refreshTokenService.createRefreshToken(user);
 
         return new AuthResponse(accessToken, refreshToken);
     }
 
     public AuthResponse refresh(RefreshTokenRequest request) {
-        RefreshToken oldRefreshToken = refreshTokenService.verifyRefreshToken(request.getRefreshToken());
+        RotatedRefreshToken rotated = refreshTokenService.rotateRefreshToken(request.getRefreshToken());
 
-        UserInfo user = oldRefreshToken.getUser();
-        String accessToken = jwtService.generateToken(user.getEmail());
-        String newRefreshToken = refreshTokenService.rotateRefreshToken(oldRefreshToken);
+        String accessToken = jwtService.generateToken(rotated.email());
 
-        return new AuthResponse(accessToken, newRefreshToken);
+        return new AuthResponse(accessToken, rotated.refreshToken());
     }
 
 }
