@@ -19,7 +19,6 @@ import java.util.Base64;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
-    private final UserInfoRepository userInfoRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public String createRefreshToken(UserInfo user) {
