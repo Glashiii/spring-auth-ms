@@ -19,25 +19,26 @@ public class AuthController {
     private final UserInfoService userInfoService;
     private final AuthService authService;
 
-    @GetMapping("/welcome")
-    public String welcome() {
-        return "Welcome page";
-    }
+    //    @GetMapping("/welcome")
+//    public String welcome() {
+//        return "Welcome page";
+//    }
+//    @GetMapping("/user/userProfile")
+//    public String userProfile() {
+//        return "User Profile";
+//    }
+//
+//    @GetMapping("/admin/adminProfile")
+//    public String adminProfile() {
+//        return "Admin Profile";
+//    }
+//
 
     @PostMapping("/register")
     public String addNewUser(@Valid @RequestBody RegisterRequest request) {
         return userInfoService.addUser(request);
     }
 
-    @GetMapping("/user/userProfile")
-    public String userProfile() {
-        return "User Profile";
-    }
-
-    @GetMapping("/admin/adminProfile")
-    public String adminProfile() {
-        return "Admin Profile";
-    }
 
     @PostMapping("/login")
     public AuthResponse authenticateAndGetToken(@Valid @RequestBody AuthRequest authRequest) {
