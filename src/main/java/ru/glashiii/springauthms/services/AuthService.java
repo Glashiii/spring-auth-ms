@@ -23,16 +23,12 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     public AuthResponse login(AuthRequest authRequest) {
-        Authentication authentication = authenticationManager.authenticate(
+        authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         authRequest.getEmail(),
                         authRequest.getPassword()
                 )
         );
-
-        if (!authentication.isAuthenticated()) {
-            throw new BadCredentialsException("Bad credentials");
-        }
 
         UserInfo user = userInfoService.findByEmail(authRequest.getEmail());
         String accessToken = jwtService.generateToken(authRequest.getEmail());
