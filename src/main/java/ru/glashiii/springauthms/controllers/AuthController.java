@@ -2,6 +2,7 @@ package ru.glashiii.springauthms.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.jackson.autoconfigure.JacksonProperties;
 import org.springframework.web.bind.annotation.*;
 import ru.glashiii.springauthms.dto.AuthResponse;
 import ru.glashiii.springauthms.dto.RefreshTokenRequest;
@@ -49,5 +50,6 @@ public class AuthController {
     public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
         return authService.refresh(refreshTokenRequest);
     }
+
 
 }

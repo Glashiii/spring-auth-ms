@@ -64,7 +64,7 @@ public class RefreshTokenService {
 
         String newRawRefreshToken = createRefreshToken(oldRefreshToken.getUser());
 
-        return new RotatedRefreshToken(oldRefreshToken.getUser().getEmail(), newRawRefreshToken);
+        return new RotatedRefreshToken(oldRefreshToken.getUser(), newRawRefreshToken);
     }
 
     private String generateSecureToken() {

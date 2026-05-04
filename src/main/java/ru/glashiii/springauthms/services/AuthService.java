@@ -31,7 +31,7 @@ public class AuthService {
         );
 
         UserInfo user = userInfoService.findByEmail(authRequest.getEmail());
-        String accessToken = jwtService.generateToken(authRequest.getEmail());
+        String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.createRefreshToken(user);
 
         return new AuthResponse(accessToken, refreshToken);
@@ -40,7 +40,7 @@ public class AuthService {
     public AuthResponse refresh(RefreshTokenRequest request) {
         RotatedRefreshToken rotated = refreshTokenService.rotateRefreshToken(request.getRefreshToken());
 
-        String accessToken = jwtService.generateToken(rotated.email());
+        String accessToken = jwtService.generateToken(rotated.user());
 
         return new AuthResponse(accessToken, rotated.refreshToken());
     }

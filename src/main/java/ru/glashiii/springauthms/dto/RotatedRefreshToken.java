@@ -1,4 +1,6 @@
 package ru.glashiii.springauthms.dto;
 
-public record RotatedRefreshToken(String email, String refreshToken) {
+import ru.glashiii.springauthms.entities.UserInfo;
+
+public record RotatedRefreshToken(UserInfo user , String refreshToken) {
 }

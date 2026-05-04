@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import ru.glashiii.springauthms.entities.UserInfo;
 
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -20,17 +21,22 @@ public class JwtService {
     private final PublicKey publicKey;
 
 
-    public String generateToken(String email) {
+    public String generateToken(UserInfo user) {
         Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, email);
+
+        claims.put("email", user.getEmail());
+        claims.put("roles", user.getRoles());
+
+        return createToken(claims, user);
     }
 
-    private String createToken(Map<String, Object> claims, String email) {
+    private String createToken(Map<String, Object> claims, UserInfo user) {
         return Jwts
                 .builder()
                 .claims(claims)
-                .subject(email)
+                .subject(String.valueOf(user.getId()))
                 .issuedAt(new Date())
+                .issuer("spring-auth-ms")
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30))
                 .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
@@ -38,7 +44,7 @@ public class JwtService {
 
 
     public String extractEmail(String token) {
-        return extractClaim(token, Claims::getSubject);
+        return extractClaim(token, claims -> claims.get("email", String.class));
     }
 
     public Date extractExpiration(String token) {
