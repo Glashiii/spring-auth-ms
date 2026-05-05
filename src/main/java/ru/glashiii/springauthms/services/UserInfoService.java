@@ -46,15 +46,22 @@ public class UserInfoService implements UserDetailsService {
     }
 
     public String addUser(RegisterRequest registerRequest) {
-        UserInfo userInfo = UserInfo.builder()
-                .email(registerRequest.getEmail())
-                .name(registerRequest.getUsername())
-                .password(passwordEncoder.encode(registerRequest.getPassword()))
-                // TODO to define it in config
-                .roles("ROLE_USER")
-                .build();
+        Optional<UserInfo> user = userInfoRepository.findByEmail(registerRequest.getEmail());
+        if (user.isEmpty()) {
+            UserInfo userInfo = UserInfo.builder()
+                    .email(registerRequest.getEmail())
+                    .name(registerRequest.getUsername())
+                    .password(passwordEncoder.encode(registerRequest.getPassword()))
+                    // TODO to define it in config
+                    .roles("ROLE_USER")
+                    .build();
 
-        userInfoRepository.save(userInfo);
-        return "User added successfully";
+            userInfoRepository.save(userInfo);
+            return "User added successfully";
+        }
+        else  {
+            return "User with this email already exists";
+        }
+
     }
 }
