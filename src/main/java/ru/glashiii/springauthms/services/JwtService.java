@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import ru.glashiii.springauthms.config.JwtProperties;
 import ru.glashiii.springauthms.entities.UserInfo;
 
 import java.security.PrivateKey;
@@ -19,6 +20,7 @@ import java.util.function.Function;
 public class JwtService {
     private final PrivateKey privateKey;
     private final PublicKey publicKey;
+    private final JwtProperties jwtProperties;
 
 
     public String generateToken(UserInfo user) {
@@ -33,6 +35,9 @@ public class JwtService {
     private String createToken(Map<String, Object> claims, UserInfo user) {
         return Jwts
                 .builder()
+                .header()
+                    .keyId(jwtProperties.getKeyId())
+                    .and()
                 .claims(claims)
                 .subject(String.valueOf(user.getId()))
                 .issuedAt(new Date())

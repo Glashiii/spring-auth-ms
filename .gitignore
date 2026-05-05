@@ -37,3 +37,9 @@ out/
 .vscode/
 
 /private.pem
+/public.pem
+/app3.log
+/app2.log
+/app.log
+/.env_db
+/.env_auth

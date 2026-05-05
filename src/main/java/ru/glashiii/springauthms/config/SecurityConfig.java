@@ -30,7 +30,8 @@ public class SecurityConfig {
                                 "/auth/welcome",
                                 "/auth/register",
                                 "/auth/login",
-                                "/auth/refresh"
+                                "/auth/refresh",
+                                "/.well-known/jwks.json"
                         ).permitAll()
                         .requestMatchers(
                                 "/auth/user/**"
